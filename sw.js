@@ -1,6 +1,6 @@
 // 서광교회 앱 — 항상 최신 홈페이지를 먼저 받아오고, 인터넷이 끊겼을 때만 저장해 둔 화면을 보여줍니다.
-const CACHE = 'seogwang-app-v1';
-const CORE = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png'];
+const CACHE = 'seogwang-app-v2';
+const CORE = ['/', '/index.html', '/manifest.json', '/icon-192_2.png', '/icon-512_2.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {}));
