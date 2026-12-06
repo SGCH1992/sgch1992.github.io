@@ -670,7 +670,7 @@
         </div>
       </div>
 
-      <div id="sermonGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+      <div id="sermonGrid" class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4"></div>
     </div>
   </section>
 
@@ -1027,7 +1027,7 @@
 
       <form onsubmit="handleAddSermon(event)" class="space-y-3.5">
         <div>
-          <label class="block text-xs font-semibold text-navyMain mb-1.5">어느 예배 설교인가요?</label>
+          <label class="block text-xs font-semibold text-navyMain mb-1.5">어느 폴더에 올릴까요?</label>
           <div id="sermonCatBox" class="grid grid-cols-2 gap-2"></div>
         </div>
         <div>
@@ -1758,12 +1758,13 @@
       { key: 'sun', name: '주일대예배' },
       { key: 'pm',  name: '오후예배' },
       { key: 'wed', name: '수요예배' },
-      { key: 'new', name: '월삭예배' }
+      { key: 'new', name: '월삭예배' },
+      { key: 'choir', name: '성가대' }
     ];
     let sermonUploadCat = 'sun';
     const sermonUrlOnly = url => String(url || '').split('#sg=')[0];
     function sermonCatOf(item) {
-      const m = String(item.bandUrl || '').match(/#sg=(sun|pm|wed|new)\b/);
+      const m = String(item.bandUrl || '').match(/#sg=(sun|pm|wed|new|choir)\b/);
       if (m) return m[1];
       // 예전에 올린 설교는 날짜·제목으로 짐작
       const t = `${item.date} ${item.title}`;
@@ -1802,7 +1803,7 @@
         if (!document.getElementById('sermonListModal').classList.contains('hidden')) drawSermonList();
         return;
       }
-      grid.className = 'grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4';
+      grid.className = 'grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4';
       grid.innerHTML = SERMON_CATS.map(c => {
         const items = sermonList.map((item, idx) => ({ item, idx })).filter(x => sermonCatOf(x.item) === c.key);
         const top = items[0];
@@ -1815,7 +1816,7 @@
             <span class="shrink-0 text-[10px] sm:text-xs font-semibold bg-white/15 px-2 py-0.5 rounded-full">${items.length}개 ›</span>
           </button>`;
         if (!top) {
-          return `<article class="bg-white rounded-2xl overflow-hidden border border-navyMain/10 shadow-sm flex flex-col">${head}
+          return `<article class="${c.key === 'choir' ? 'col-span-2 lg:col-span-1 ' : ''}bg-white rounded-2xl overflow-hidden border border-navyMain/10 shadow-sm flex flex-col">${head}
             <div class="flex-1 flex flex-col items-center justify-center text-center gap-1 bg-cardBeige/60 p-3 min-h-[8rem]">
               <span class="text-2xl" aria-hidden="true">🎬</span>
               <p class="text-xs sm:text-sm font-bold text-navyMain/70">아직 영상이 없습니다</p>
@@ -1824,7 +1825,7 @@
         const { item, idx } = top;
         const ytId = getYouTubeId(item.bandUrl);
         const play = ytId ? `openVideo(${idx})` : `window.open('${escapeHtml(sermonUrlOnly(item.bandUrl) || BAND_HOME_URL)}', '_blank', 'noopener')`;
-        return `<article class="bg-white rounded-2xl overflow-hidden border border-navyMain/10 shadow-sm hover:shadow-md transition flex flex-col">${head}
+        return `<article class="${c.key === 'choir' ? 'col-span-2 lg:col-span-1 ' : ''}bg-white rounded-2xl overflow-hidden border border-navyMain/10 shadow-sm hover:shadow-md transition flex flex-col">${head}
           <button type="button" onclick="${play}" class="relative block w-full bg-navyMain group" style="aspect-ratio:16/9" aria-label="${escapeHtml(item.title)} 영상 보기">
             <img src="${ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : DEFAULT_SERMON_THUMB}" onerror="this.onerror=null;this.src=DEFAULT_SERMON_THUMB" alt="" class="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:opacity-100 transition" />
             <span class="absolute inset-0 flex items-center justify-center"><span class="w-11 h-8 rounded-lg bg-[#FF0000]/90 group-hover:bg-[#FF0000] group-hover:scale-110 transition text-white flex items-center justify-center text-sm shadow-lg">▶</span></span>
@@ -1855,7 +1856,7 @@
           </div>
           <span class="shrink-0 text-xs sm:text-sm font-semibold bg-white/15 px-3 py-1 rounded-full">영상 ${items.length}개 ›</span>
         </button>`;
-      const note = `<p class="text-center text-xs sm:text-sm text-navyMain/60 mt-4">오후예배 · 수요예배 · 월삭예배 설교는 <button type="button" onclick="openLoginModal()" class="font-bold text-navyMain underline underline-offset-2">로그인</button>하시면 보실 수 있습니다.</p>`;
+      const note = `<p class="text-center text-xs sm:text-sm text-navyMain/60 mt-4">오후예배 · 수요예배 · 월삭예배 설교와 성가대 영상은 <button type="button" onclick="openLoginModal()" class="font-bold text-navyMain underline underline-offset-2">로그인</button>하시면 보실 수 있습니다.</p>`;
       if (!items.length) {
         return `<article class="bg-white rounded-3xl overflow-hidden border border-navyMain/10 shadow-sm">${head}
           <div class="flex flex-col items-center justify-center text-center gap-2 bg-cardBeige/60 p-10" style="aspect-ratio:16/9">
@@ -1896,7 +1897,7 @@
       const isAdmin = auth.get('seogwang_role') === 'admin';
       const c = SERMON_CATS.find(x => x.key === sermonListCat) || SERMON_CATS[0];
       const items = sermonList.map((item, idx) => ({ item, idx })).filter(x => sermonCatOf(x.item) === c.key);
-      document.getElementById('sermonListTitle').textContent = `📂 ${c.name} 설교 (${items.length}개)`;
+      document.getElementById('sermonListTitle').textContent = `📂 ${c.name} ${c.key === 'choir' ? '영상' : '설교'} (${items.length}개)`;
       document.getElementById('sermonListGrid').innerHTML = items.length ? items.map(({ item, idx }) => {
         const ytId = getYouTubeId(item.bandUrl);
         const play = ytId ? `openVideo(${idx})` : `window.open('${escapeHtml(sermonUrlOnly(item.bandUrl) || BAND_HOME_URL)}', '_blank', 'noopener')`;
@@ -3007,7 +3008,7 @@
     /* ==================== 새 버전 자동 확인 ====================
        카카오톡 안의 브라우저처럼 예전 화면을 오래 기억하는 곳에서도
        홈페이지를 고치면 자동으로 새 화면으로 바뀌게 합니다. (수정할 때마다 번호를 올림) */
-    const SITE_VERSION = '2026-12-06-c';
+    const SITE_VERSION = '2026-12-06-d';
     (async function checkNewVersion() {
       if (!/^https?:/.test(location.protocol)) return;
       try {
