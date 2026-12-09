@@ -1307,8 +1307,18 @@
       setLasting(k, v) { sessionBox.removeItem(k); store.setItem(k, v); },
       remove(k) { sessionBox.removeItem(k); store.removeItem(k); }
     };
-    // 예전 방식으로 계속 남아 있던 관리자 로그인은 정리
-    if (store.getItem('seogwang_role') === 'admin') {
+    // 휴대폰 첫 화면 앱(서광교회 앱)으로 열었는지
+    const IN_APP = (() => {
+      try {
+        return window.matchMedia('(display-mode: standalone)').matches
+          || window.matchMedia('(display-mode: fullscreen)').matches
+          || window.navigator.standalone === true
+          || /[?&]app=1/.test(location.search);
+      } catch (e) { return false; }
+    })();
+    // 앱에서는 관리자 로그인도 계속 유지, 일반 인터넷 창에서는 창을 닫으면 로그아웃
+    // (예전 방식으로 남아 있던 관리자 로그인은 일반 창에서만 정리)
+    if (!IN_APP && store.getItem('seogwang_role') === 'admin' && store.getItem('seogwang_admin_in_app') !== '1') {
       ['seogwang_user', 'seogwang_role', 'seogwang_admin_key'].forEach(k => store.removeItem(k));
     }
 
@@ -2005,9 +2015,11 @@
 
       if (loginRoleTab === 'admin' || isAdminLogin) {
         if (isAdminLogin) {
-          auth.setSession('seogwang_user', '윤재환 담임목사');
-          auth.setSession('seogwang_role', 'admin');
-          auth.setSession('seogwang_admin_key', ADMIN_PW_HASH);
+          const keep = IN_APP ? 'setLasting' : 'setSession';
+          auth[keep]('seogwang_user', '윤재환 담임목사');
+          auth[keep]('seogwang_role', 'admin');
+          auth[keep]('seogwang_admin_key', ADMIN_PW_HASH);
+          if (IN_APP) store.setItem('seogwang_admin_in_app', '1'); else store.removeItem('seogwang_admin_in_app');
           closeLoginModal();
           updateAuthUI();
           showToast('관리자로 로그인되었습니다.');
@@ -2049,6 +2061,7 @@
     function logoutUser() {
       auth.remove('seogwang_user');
       auth.remove('seogwang_role');
+      store.removeItem('seogwang_admin_in_app');
       auth.remove('seogwang_admin_key');
       auth.remove('seogwang_member_id');
       auth.remove('seogwang_member_key');
@@ -3008,7 +3021,7 @@
     /* ==================== 새 버전 자동 확인 ====================
        카카오톡 안의 브라우저처럼 예전 화면을 오래 기억하는 곳에서도
        홈페이지를 고치면 자동으로 새 화면으로 바뀌게 합니다. (수정할 때마다 번호를 올림) */
-    const SITE_VERSION = '2026-12-06-d';
+    const SITE_VERSION = '2026-12-09-a';
     (async function checkNewVersion() {
       if (!/^https?:/.test(location.protocol)) return;
       try {
